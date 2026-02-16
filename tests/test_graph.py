@@ -1,6 +1,12 @@
+import inspect
+
 from langgraph.graph import START, END
 
-from document_review.graph import build_graph, route_after_findings_review, route_after_delivery_review
+from document_review.graph import (
+    build_graph,
+    route_after_findings_review,
+    route_after_delivery_review,
+)
 
 
 def test_graph_has_all_nodes():
@@ -13,7 +19,7 @@ def test_graph_has_all_nodes():
         "human_approve_delivery",
         "deliver_report",
     }
-    assert expected.issubset(node_names)
+    assert expected.issubset(node_names), f"Missing nodes: {expected - node_names}"
 
 
 def test_graph_entry_point():
@@ -57,3 +63,11 @@ def test_route_after_delivery_approved():
 def test_route_after_delivery_rejected():
     state = {"delivery_status": "rejected"}
     assert route_after_delivery_review(state) == "generate_summary"
+
+
+def test_routing_functions_have_correct_signatures():
+    sig1 = inspect.signature(route_after_findings_review)
+    assert "state" in sig1.parameters
+
+    sig2 = inspect.signature(route_after_delivery_review)
+    assert "state" in sig2.parameters

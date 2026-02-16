@@ -12,46 +12,50 @@ from document_review.nodes import (
 
 
 def route_after_findings_review(state: ReviewState) -> str:
-    if state["findings_status"] == "approved":
-        return "generate_summary"
-    if state.get("analysis_attempt", 0) >= 3:
-        return "generate_summary"
-    return "extract_findings"
+    """Route after human reviews findings.
+
+    TODO: Implement routing logic:
+    - If findings_status == "approved" -> return "generate_summary"
+    - If analysis_attempt >= 3 -> return "generate_summary" (force proceed)
+    - Otherwise -> return "extract_findings" (re-analyze)
+    """
+    raise NotImplementedError("TODO: Implement route_after_findings_review")
 
 
 def route_after_delivery_review(state: ReviewState) -> str:
-    if state["delivery_status"] == "approved":
-        return "deliver_report"
-    return "generate_summary"
+    """Route after human reviews delivery.
+
+    TODO: Implement routing logic:
+    - If delivery_status == "approved" -> return "deliver_report"
+    - Otherwise -> return "generate_summary" (revise report)
+    """
+    raise NotImplementedError("TODO: Implement route_after_delivery_review")
 
 
 def build_graph() -> StateGraph:
-    builder = StateGraph(ReviewState)
+    """Build the document review StateGraph.
 
-    builder.add_node("extract_findings", extract_findings)
-    builder.add_node("human_review_findings", human_review_findings)
-    builder.add_node("generate_summary", generate_summary)
-    builder.add_node("human_approve_delivery", human_approve_delivery)
-    builder.add_node("deliver_report", deliver_report)
+    TODO: Wire up the graph:
+    1. Create a StateGraph with ReviewState
+    2. Add all 5 nodes: extract_findings, human_review_findings,
+       generate_summary, human_approve_delivery, deliver_report
+    3. Add edges:
+       - START -> extract_findings
+       - extract_findings -> human_review_findings
+       - human_review_findings -> conditional (route_after_findings_review)
+         with targets: ["generate_summary", "extract_findings"]
+       - generate_summary -> human_approve_delivery
+       - human_approve_delivery -> conditional (route_after_delivery_review)
+         with targets: ["deliver_report", "generate_summary"]
+       - deliver_report -> END
+    4. Return the builder (NOT compiled)
 
-    builder.add_edge(START, "extract_findings")
-    builder.add_edge("extract_findings", "human_review_findings")
-    builder.add_conditional_edges(
-        "human_review_findings",
-        route_after_findings_review,
-        ["generate_summary", "extract_findings"],
-    )
-    builder.add_edge("generate_summary", "human_approve_delivery")
-    builder.add_conditional_edges(
-        "human_approve_delivery",
-        route_after_delivery_review,
-        ["deliver_report", "generate_summary"],
-    )
-    builder.add_edge("deliver_report", END)
-
-    return builder
+    Hint: Use builder.add_conditional_edges(source, routing_fn, [targets])
+    """
+    raise NotImplementedError("TODO: Implement build_graph")
 
 
-builder = build_graph()
-memory = MemorySaver()
-graph = builder.compile(checkpointer=memory)
+# Once build_graph is implemented, uncomment these lines:
+# builder = build_graph()
+# memory = MemorySaver()
+# graph = builder.compile(checkpointer=memory)

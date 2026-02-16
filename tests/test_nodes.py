@@ -1,13 +1,37 @@
 import json
+import inspect
 from unittest.mock import patch, MagicMock
 
-from document_review.nodes import extract_findings, generate_summary, deliver_report
+from document_review.nodes import (
+    extract_findings,
+    generate_summary,
+    deliver_report,
+    human_review_findings,
+    human_approve_delivery,
+)
 
 
 def _mock_llm_response(content):
     response = MagicMock()
     response.content = content
     return response
+
+
+def test_all_node_functions_exist():
+    """Verify all 5 node functions are defined."""
+    assert callable(extract_findings)
+    assert callable(human_review_findings)
+    assert callable(generate_summary)
+    assert callable(human_approve_delivery)
+    assert callable(deliver_report)
+
+
+def test_node_functions_accept_state_parameter():
+    """Verify all node functions accept a state parameter."""
+    for fn in [extract_findings, human_review_findings, generate_summary,
+               human_approve_delivery, deliver_report]:
+        sig = inspect.signature(fn)
+        assert len(sig.parameters) >= 1, f"{fn.__name__} should accept a state parameter"
 
 
 @patch("document_review.nodes.llm")

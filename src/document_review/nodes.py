@@ -11,90 +11,67 @@ llm = ChatAnthropic(model=MODEL_NAME)
 
 
 def extract_findings(state: ReviewState) -> dict:
-    document = state["document_text"]
-    attempt = state.get("analysis_attempt", 0) + 1
-    feedback = state.get("findings_feedback")
+    """Extract key findings from the document using an LLM.
 
-    system_prompt = (
-        "You are a document review expert. Extract key findings from the document. "
-        "Return a JSON array of objects, each with keys: "
-        '"title" (string), "detail" (string), "severity" ("high", "medium", or "low"). '
-        "Return ONLY the JSON array, no other text."
-    )
+    TODO: Implement this node:
+    1. Read document_text from state
+    2. Increment analysis_attempt
+    3. Build a system prompt instructing the LLM to extract findings as JSON
+       - Each finding should have: title (str), detail (str), severity (high/medium/low)
+    4. If findings_feedback exists (re-analysis), include it in the user prompt
+    5. Call the LLM and parse the JSON response
+    6. Return dict with: findings (list[dict]), findings_status ("pending"), analysis_attempt (int)
 
-    user_prompt = f"Document to analyze:\n\n{document}"
-    if feedback:
-        user_prompt += f"\n\nPrevious feedback to incorporate:\n{feedback}"
-
-    response = llm.invoke(
-        [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)],
-        config={"run_name": "extract_findings_llm"},
-    )
-
-    try:
-        findings = json.loads(response.content)
-    except json.JSONDecodeError:
-        content = response.content
-        start = content.find("[")
-        end = content.rfind("]") + 1
-        if start != -1 and end > start:
-            findings = json.loads(content[start:end])
-        else:
-            findings = [{"title": "Parse Error", "detail": content, "severity": "medium"}]
-
-    return {
-        "findings": findings,
-        "findings_status": "pending",
-        "analysis_attempt": attempt,
-    }
+    Hint: Use llm.invoke([SystemMessage(...), HumanMessage(...)]) with
+          config={"run_name": "extract_findings_llm"} for LangSmith tracing.
+    """
+    raise NotImplementedError("TODO: Implement extract_findings")
 
 
 def human_review_findings(state: ReviewState) -> dict:
-    response = interrupt({
-        "findings": state["findings"],
-        "attempt": state.get("analysis_attempt", 1),
-    })
+    """Interrupt node: pause for human review of extracted findings.
 
-    return {
-        "findings_status": response.get("status", "approved"),
-        "findings_feedback": response.get("feedback"),
-    }
+    TODO: Implement this node:
+    1. Call interrupt() with the findings and attempt number to pause execution
+       - interrupt({"findings": state["findings"], "attempt": state["analysis_attempt"]})
+    2. The return value of interrupt() is the human's response dict
+       - Expected shape: {"status": "approved"|"rejected", "feedback": "optional text"}
+    3. Return dict with: findings_status and findings_feedback from the response
+    """
+    raise NotImplementedError("TODO: Implement human_review_findings")
 
 
 def generate_summary(state: ReviewState) -> dict:
-    findings = state["findings"]
-    delivery_feedback = state.get("delivery_feedback")
+    """Generate a markdown summary report from approved findings.
 
-    findings_text = json.dumps(findings, indent=2)
-
-    system_prompt = (
-        "You are a report writer. Generate a comprehensive markdown summary report "
-        "from the provided findings. Include an executive summary, detailed findings "
-        "organized by severity, and recommendations."
-    )
-
-    user_prompt = f"Findings to summarize:\n\n{findings_text}"
-    if delivery_feedback:
-        user_prompt += f"\n\nRevision feedback:\n{delivery_feedback}"
-
-    response = llm.invoke(
-        [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)],
-        config={"run_name": "generate_summary_llm"},
-    )
-
-    return {"summary_report": response.content}
+    TODO: Implement this node:
+    1. Read findings from state and convert to text
+    2. Build a system prompt for report generation
+    3. If delivery_feedback exists (revision loop), include it as guidance
+    4. Call the LLM with config={"run_name": "generate_summary_llm"}
+    5. Return dict with: summary_report (str)
+    """
+    raise NotImplementedError("TODO: Implement generate_summary")
 
 
 def human_approve_delivery(state: ReviewState) -> dict:
-    response = interrupt({
-        "summary_report": state["summary_report"],
-    })
+    """Interrupt node: pause for human approval of the summary report.
 
-    return {
-        "delivery_status": response.get("status", "approved"),
-        "delivery_feedback": response.get("feedback"),
-    }
+    TODO: Implement this node:
+    1. Call interrupt() with the summary_report to pause execution
+       - interrupt({"summary_report": state["summary_report"]})
+    2. The return value of interrupt() is the human's response dict
+       - Expected shape: {"status": "approved"|"rejected", "feedback": "optional text"}
+    3. Return dict with: delivery_status and delivery_feedback from the response
+    """
+    raise NotImplementedError("TODO: Implement human_approve_delivery")
 
 
 def deliver_report(state: ReviewState) -> dict:
-    return {"final_output": state["summary_report"]}
+    """Finalize and deliver the approved report.
+
+    TODO: Implement this node:
+    1. Set final_output to the approved summary_report
+    2. Return dict with: final_output (str)
+    """
+    raise NotImplementedError("TODO: Implement deliver_report")
