@@ -1,0 +1,9 @@
+{
+  "graphs": {
+    "document_review": {
+      "module": "src.document_review.graph",
+      "variable": "graph"
+    }
+  },
+  "env": ".env"
+}
